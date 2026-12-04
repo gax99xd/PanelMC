@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PanelMC</title>
+<link rel="stylesheet" href="style.css">
+<script src="i18n.js"></script>
+</head>
+<body class="login-page">
+  <form id="loginForm" class="login-card">
+    <div class="brand"><span class="logo"></span>PanelMC</div>
+    <h2 id="title"></h2>
+    <p class="hint" id="setupText" hidden data-i18n="login.setupText"></p>
+    <label><span data-i18n="login.password"></span><input type="password" id="pw" autocomplete="current-password" required autofocus></label>
+    <label id="confirmRow" hidden><span data-i18n="login.confirm"></span><input type="password" id="pw2" autocomplete="new-password"></label>
+    <label class="check"><input type="checkbox" id="remember"> <span data-i18n="login.remember"></span></label>
+    <div id="err" class="error-box" hidden></div>
+    <button class="btn primary wide" id="submit"></button>
+    <p class="hint" id="forgot" data-i18n-html="login.forgot"></p>
+    <select id="langSel" class="login-lang"></select>
+  </form>
+  <script src="login.js"></script>
+</body>
+</html>

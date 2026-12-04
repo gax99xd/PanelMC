@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PanelMC</title>
+<script src="i18n.js"></script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand"><span class="logo"></span>PanelMC</div>
+    <button class="btn primary wide" id="newBtn" data-i18n="nav.new"></button>
+    <nav id="serverList" class="server-list"></nav>
+    <button class="share-link" id="shareNav">
+      <span class="dot" id="tunnelDot"></span>
+      <span data-i18n="nav.share"></span>
+    </button>
+    <button class="btn wide" id="discordBtn" data-i18n="nav.discord"></button>
+    <div class="side-actions">
+      <button class="btn" id="pwBtn" data-i18n="nav.password"></button>
+      <button class="btn" id="logoutBtn" data-i18n="nav.logout"></button>
+    </div>
+    <label class="lang-pick"><span data-i18n="nav.lang"></span>
+      <select id="langSel"></select>
+    </label>
+  </aside>
+
+  <main class="main" id="main">
+    <!-- Vista vacía -->
+    <section id="emptyView" class="empty">
+      <h1 data-i18n="empty.title"></h1>
+      <p data-i18n="empty.lead"></p>
+      <ol class="steps">
+        <li data-i18n-html="empty.s1"></li>
+        <li data-i18n-html="empty.s2"></li>
+        <li data-i18n-html="empty.s3"></li>
+      </ol>
+      <button class="btn primary" id="newBtn2" data-i18n="empty.btn"></button>
+    </section>
+
+    <!-- Vista de servidor -->
+    <section id="serverView" hidden>
+      <header class="server-head">
+        <div>
+          <h1 id="svName"></h1>
+          <div class="sub"><span id="svBadge" class="badge"></span> <span id="svCracked" class="badge cracked" hidden data-i18n="cr.badge"></span> <span id="svInfo"></span></div>
+          <div class="task" id="svTask"></div>
+        </div>
+        <div class="actions">
+          <button class="btn primary" id="startBtn" data-i18n="sv.start"></button>
+          <button class="btn" id="restartBtn" data-i18n="sv.restart"></button>
+          <button class="btn" id="stopBtn" data-i18n="sv.stop"></button>
+        </div>
+      </header>
+
+      <div class="banner" id="vulnBanner" hidden data-i18n="sec.vuln"></div>
+      <div class="tabs">
+        <button class="tab active" data-tab="console" data-i18n="tab.console"></button>
+        <button class="tab" data-tab="stats" data-i18n="tab.stats"></button>
+        <button class="tab" data-tab="mods" id="modsTab">Mods</button>
+        <button class="tab" data-tab="players" data-i18n="tab.players"></button>
+        <button class="tab" data-tab="backups" data-i18n="tab.backups"></button>
+        <button class="tab" data-tab="files" data-i18n="tab.files"></button>
+        <button class="tab" data-tab="tasks" data-i18n="tab.tasks"></button>
+        <button class="tab" data-tab="settings" data-i18n="tab.settings"></button>
+      </div>
+
+      <div class="tab-body" data-body="console">
+        <pre id="console" class="console"></pre>
+        <form id="cmdForm" class="cmd">
+          <span>/</span>
+          <input id="cmdInput" data-i18n-ph="con.ph" autocomplete="off">
+          <button class="btn" data-i18n="con.send"></button>
+        </form>
+      </div>
+
+      <div class="tab-body" data-body="stats" hidden>
+        <div class="row between stats-top">
+          <div id="health" class="health"></div>
+          <div class="seg" id="rangeSeg">
+            <button type="button" data-min="5" data-i18n="us.r5"></button>
+            <button type="button" data-min="15" class="active" data-i18n="us.r15"></button>
+            <button type="button" data-min="60" data-i18n="us.r60"></button>
+          </div>
+        </div>
+        <p class="hint" id="sysLine"></p>
+        <div class="charts">
+          <div class="card chart-card" data-metric="tps"><div class="chart-head"><h3 data-i18n="us.tps"></h3><span class="big" id="v-tps">–</span></div><canvas></canvas><p class="hint" id="h-tps"></p></div>
+          <div class="card chart-card" data-metric="players"><div class="chart-head"><h3 data-i18n="us.players"></h3><span class="big" id="v-players">–</span></div><canvas></canvas><p class="hint">&nbsp;</p></div>
+          <div class="card chart-card" data-metric="cpu"><div class="chart-head"><h3 data-i18n="us.cpu"></h3><span class="big" id="v-cpu">–</span></div><canvas></canvas><p class="hint" id="h-cpu"></p></div>
+          <div class="card chart-card" data-metric="ram"><div class="chart-head"><h3 data-i18n="us.ram"></h3><span class="big" id="v-ram">–</span></div><canvas></canvas><p class="hint" data-i18n="us.ramHint"></p></div>
+        </div>
+        <div class="chart-tip" id="chartTip" hidden></div>
+      </div>
+
+      <div class="tab-body" data-body="mods" hidden>
+        <div id="modsVanilla" class="card" hidden>
+          <h3 data-i18n="mods.vanTitle"></h3>
+          <p data-i18n-html="mods.vanText"></p>
+          <ul class="tight">
+            <li data-i18n-html="mods.vanFabric"></li>
+            <li data-i18n-html="mods.vanForge"></li>
+            <li data-i18n-html="mods.vanPaper"></li>
+          </ul>
+        </div>
+        <div id="modsMain">
+          <div class="card">
+            <div class="row between">
+              <h3 id="modsTitle">Instalados</h3>
+              <div class="row">
+                <label class="btn small-btn" for="modUpload" data-i18n="mods.upload"></label>
+                <input type="file" id="modUpload" accept=".jar" multiple hidden>
+                <button class="btn" id="modsFolder" data-i18n="mods.folder"></button>
+              </div>
+            </div>
+            <div id="modsList" class="mod-list"></div>
+            <p class="hint" id="modsHint"></p>
+          </div>
+          <div class="card" id="mpCard">
+            <div class="row between">
+              <p class="hint" data-i18n-html="mp.hint"></p>
+              <a class="btn primary" id="mpBtn" href="#" data-i18n="mp.btn"></a>
+            </div>
+          </div>
+          <div class="card">
+            <div class="row between">
+              <h3 id="searchTitle">Buscar mods</h3>
+              <div class="seg" id="sourceSeg">
+                <button type="button" class="active" data-src="modrinth">Modrinth</button>
+                <button type="button" data-src="curseforge">CurseForge</button>
+              </div>
+            </div>
+            <div id="cfKeyBox" class="cf-box" hidden>
+              <p data-i18n-html="mods.cfText"></p>
+              <form id="cfKeyForm" class="row">
+                <input id="cfKey" type="password" data-i18n-ph="mods.cfPh" autocomplete="off">
+                <button class="btn primary" data-i18n="mods.cfSave"></button>
+              </form>
+            </div>
+            <form id="modSearch" class="row">
+              <input id="modQuery" data-i18n-ph="mods.searchPh">
+              <button class="btn primary" data-i18n="mods.search"></button>
+            </form>
+            <p class="hint" id="searchHint"></p>
+            <div id="modResults" class="mod-results"></div>
+            <div class="row end"><button class="btn" id="moreMods" hidden data-i18n="mods.more"></button></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-body" data-body="backups" hidden>
+        <div class="card">
+          <div class="row between">
+            <h3 data-i18n="bk.title"></h3>
+            <button class="btn primary" id="bkNow" data-i18n="bk.now"></button>
+          </div>
+          <form id="bkSettings" class="row" style="margin-top:10px">
+            <label class="inline"><span data-i18n="bk.auto"></span>
+              <select id="bkHours"></select>
+            </label>
+            <label class="inline"><span data-i18n="bk.keep"></span>
+              <input id="bkKeep" type="number" min="1" max="100" style="width:80px">
+            </label>
+            <button class="btn" data-i18n="bk.saveSettings"></button>
+          </form>
+          <p class="hint" id="bkLast"></p>
+          <div id="bkList" class="bk-list"></div>
+          <p class="hint" data-i18n="bk.hint"></p>
+        </div>
+      </div>
+
+      <div class="tab-body" data-body="players" hidden>
+        <div class="card">
+          <h3 data-i18n="pl.online"></h3>
+          <div id="playerList" class="players"></div>
+        </div>
+        <div class="card">
+          <h3 data-i18n="pl.quick"></h3>
+          <form id="playerForm" class="row">
+            <input id="playerName" data-i18n-ph="pl.namePh" required>
+            <select id="playerAction">
+              <option value="whitelist add" data-i18n="pl.wlAdd"></option>
+              <option value="whitelist remove" data-i18n="pl.wlRemove"></option>
+              <option value="op" data-i18n="pl.op"></option>
+              <option value="deop" data-i18n="pl.deop"></option>
+              <option value="kick" data-i18n="pl.kick"></option>
+              <option value="ban" data-i18n="pl.ban"></option>
+              <option value="pardon" data-i18n="pl.pardon"></option>
+            </select>
+            <button class="btn primary" data-i18n="pl.apply"></button>
+          </form>
+          <p class="hint" data-i18n="pl.hint"></p>
+        </div>
+      </div>
+
+      <div class="tab-body" data-body="files" hidden>
+        <div class="card" id="fmBrowser">
+          <div class="row between fm-bar">
+            <div class="row">
+              <button class="btn" id="fmUp" data-i18n="fm.up"></button>
+              <span class="fm-path" id="fmPath"></span>
+            </div>
+            <div class="row">
+              <button class="btn" id="fmMkdir" data-i18n="fm.newFolder"></button>
+              <label class="btn" for="fmUpload" data-i18n="fm.upload"></label>
+              <input type="file" id="fmUpload" multiple hidden>
+              <label class="btn" for="fmUploadZip" data-i18n="fm.uploadZip"></label>
+              <input type="file" id="fmUploadZip" accept=".zip" hidden>
+            </div>
+          </div>
+          <div id="fmList" class="fm-list"></div>
+          <p class="hint" data-i18n-html="fm.hint"></p>
+        </div>
+        <div class="card" id="fmEditor" hidden>
+          <div class="row between">
+            <b class="fm-path" id="fmEditName"></b>
+            <div class="row">
+              <button class="btn" id="fmClose" data-i18n="fm.close"></button>
+              <button class="btn primary" id="fmSave" data-i18n="fm.save"></button>
+            </div>
+          </div>
+          <textarea id="fmText" class="fm-text" spellcheck="false"></textarea>
+        </div>
+      </div>
+
+      <div class="tab-body" data-body="tasks" hidden>
+        <div class="card">
+          <div class="row between">
+            <h3 data-i18n="tk.title"></h3>
+            <div class="row">
+              <button class="btn" id="tkAdd" data-i18n="tk.add"></button>
+              <button class="btn primary" id="tkSave" data-i18n="tk.save"></button>
+            </div>
+          </div>
+          <div id="tkList" class="tk-list"></div>
+          <p class="hint" data-i18n="tk.hint"></p>
+        </div>
+      </div>
+
+      <div class="tab-body" data-body="settings" hidden>
+        <form id="settingsForm">
+          <div class="settings-nav" id="settingsNav">
+            <button type="button" class="chip active" data-sec="general" data-i18n="set.general"></button>
+            <button type="button" class="chip" data-sec="perf" data-i18n="set.perf"></button>
+            <button type="button" class="chip" data-sec="version" data-i18n="set.version"></button>
+            <button type="button" class="chip" data-sec="world" data-i18n="set.world"></button>
+            <button type="button" class="chip" data-sec="players" data-i18n="set.players"></button>
+            <button type="button" class="chip" data-sec="network" data-i18n="set.network"></button>
+            <button type="button" class="chip" data-sec="raw" data-i18n="set.raw"></button>
+          </div>
+
+          <div class="card grid sec" data-sec="general">
+            <label><span data-i18n="g.name"></span><input name="name"></label>
+            <label><span data-i18n="g.port"></span><input name="port" type="number" min="1024" max="65535"></label>
+            <label class="span2"><span data-i18n="g.motd"></span><input name="p:motd"></label>
+            <label class="check"><input type="checkbox" name="autoStart"> <span data-i18n="g.autoStart"></span></label>
+            <label class="check"><input type="checkbox" name="autoRestart"> <span data-i18n="g.autoRestart"></span></label>
+            <label class="check span2"><input type="checkbox" name="discord"> <span data-i18n="g.discord"></span></label>
+          </div>
+
+          <div class="card grid sec" data-sec="perf" hidden>
+            <div class="span2">
+              <label><span><span data-i18n="p.ramMax"></span> <b id="ramLabel"></b></span></label>
+              <input type="range" name="ram" id="ramRange" min="1024" step="512" class="range">
+              <div class="hint" id="ramHint"></div>
+            </div>
+            <label><span data-i18n="p.ramMin"></span><input name="minRam" type="number" min="512" step="512"></label>
+            <label><span data-i18n="p.jvm"></span>
+              <select name="jvmPreset">
+                <option value="aikar" data-i18n="p.jvmAikar"></option>
+                <option value="none" data-i18n="p.jvmNone"></option>
+              </select>
+            </label>
+            <label class="span2"><span data-i18n="p.jvmArgs"></span><input name="jvmArgs" data-i18n-ph="p.jvmArgsPh" spellcheck="false"><span class="hint" data-i18n="p.jvmArgsHint"></span></label>
+            <label><span data-i18n="p.view"></span><input name="p:view-distance" type="number" min="2" max="32"></label>
+            <label><span data-i18n="p.sim"></span><input name="p:simulation-distance" type="number" min="2" max="32"></label>
+            <label><span data-i18n="p.entity"></span><input name="p:entity-broadcast-range-percentage" type="number" min="10" max="1000"></label>
+            <label><span data-i18n="p.tick"></span><input name="p:max-tick-time" type="number" min="-1"></label>
+            <label><span data-i18n="p.chain"></span><input name="p:max-chained-neighbor-updates" type="number"></label>
+            <label class="check"><input type="checkbox" name="p:sync-chunk-writes"> <span data-i18n="p.sync"></span></label>
+            <p class="hint span2" data-i18n="p.hint"></p>
+          </div>
+
+          <div class="card sec" data-sec="version" hidden>
+            <p><span data-i18n="v.now"></span> <b id="curVersion"></b></p>
+            <div class="grid">
+              <label><span data-i18n="v.type"></span>
+                <select id="chgType"><option value="paper" data-i18n="type.paper"></option><option value="fabric" data-i18n="type.fabric"></option><option value="neoforge" data-i18n="type.neoforge"></option><option value="forge" data-i18n="type.forge"></option><option value="vanilla" data-i18n="type.vanilla"></option></select>
+              </label>
+              <label><span data-i18n="v.new"></span><select id="chgVersion"></select></label>
+            </div>
+            <div class="row end" style="margin-top:14px"><button type="button" class="btn primary" id="chgBtn" data-i18n="v.btn"></button></div>
+            <p class="hint" data-i18n-html="v.hint"></p>
+          </div>
+
+          <div class="card grid sec" data-sec="world" hidden>
+            <label><span data-i18n="w.folder"></span><input name="p:level-name"></label>
+            <label><span data-i18n="w.seed"></span><input name="p:level-seed" data-i18n-ph="w.seedPh"></label>
+            <label><span data-i18n="w.type"></span>
+              <select name="p:level-type">
+                <option value="minecraft:normal" data-i18n="w.normal"></option><option value="minecraft:flat" data-i18n="w.flat"></option>
+                <option value="minecraft:large_biomes" data-i18n="w.large"></option><option value="minecraft:amplified" data-i18n="w.amplified"></option>
+              </select>
+            </label>
+            <label><span data-i18n="w.size"></span><input name="p:max-world-size" type="number" min="1" max="29999984"></label>
+            <label><span data-i18n="w.spawnProt"></span><input name="p:spawn-protection" type="number" min="0"></label>
+            <label><span data-i18n="w.difficulty"></span>
+              <select name="p:difficulty"><option value="peaceful" data-i18n="diff.peaceful"></option><option value="easy" data-i18n="diff.easy"></option><option value="normal" data-i18n="diff.normal"></option><option value="hard" data-i18n="diff.hard"></option></select>
+            </label>
+            <label class="check"><input type="checkbox" name="p:generate-structures"> <span data-i18n="w.structures"></span></label>
+            <label class="check"><input type="checkbox" name="p:allow-nether"> <span data-i18n="w.nether"></span></label>
+            <label class="check"><input type="checkbox" name="p:spawn-monsters"> <span data-i18n="w.monsters"></span></label>
+            <label class="check"><input type="checkbox" name="p:spawn-animals"> <span data-i18n="w.animals"></span></label>
+            <label class="check"><input type="checkbox" name="p:spawn-npcs"> <span data-i18n="w.npcs"></span></label>
+            <label class="check"><input type="checkbox" name="p:hardcore"> <span data-i18n="w.hardcore"></span></label>
+            <label class="check"><input type="checkbox" name="p:enable-command-block"> <span data-i18n="w.cmdBlocks"></span></label>
+            <p class="hint span2" data-i18n="w.hint"></p>
+          </div>
+
+          <div class="card cracked-box sec" data-sec="players" hidden id="crBox">
+            <div class="row between">
+              <h3><span data-i18n="cr.title"></span> <span class="badge" id="crState"></span></h3>
+              <button type="button" class="btn" id="crBtn"></button>
+            </div>
+            <p class="hint" id="crInfo"></p>
+            <div id="crProtect" hidden>
+              <h4 data-i18n="cr.protectTitle"></h4>
+              <p class="hint" data-i18n="cr.protectText"></p>
+              <div class="warn-line" id="crNoProt" data-i18n="cr.noProtected"></div>
+              <div class="warn-line" id="crOps" hidden></div>
+              <p class="ok-line" id="crList" hidden></p>
+              <p class="hint" id="crPending" hidden></p>
+              <div class="row">
+                <input id="crName" data-i18n-ph="cr.protectName" maxlength="16" autocomplete="off">
+                <input id="crPw" type="password" data-i18n-ph="cr.protectPw" maxlength="64" autocomplete="new-password">
+                <button type="button" class="btn primary" id="crProtBtn" data-i18n="cr.protectBtn"></button>
+              </div>
+              <p class="hint" data-i18n-html="cr.hardening"></p>
+            </div>
+            <div id="crReserved" hidden>
+              <h4 data-i18n="rs.title"></h4>
+              <p class="hint" data-i18n-html="rs.text"></p>
+              <div class="rs-list" id="rsList"></div>
+              <div class="row">
+                <input id="rsName" data-i18n-ph="rs.ph" maxlength="16" autocomplete="off">
+                <button type="button" class="btn primary" id="rsBtn" data-i18n="rs.btn"></button>
+              </div>
+              <p class="hint" id="rsChat" data-i18n-html="rs.chatHelp"></p>
+            </div>
+          </div>
+          <div class="card grid sec" data-sec="players" hidden>
+            <label><span data-i18n="sp.max"></span><input name="p:max-players" type="number" min="1"></label>
+            <label><span data-i18n="sp.gamemode"></span>
+              <select name="p:gamemode"><option value="survival" data-i18n="gm.survival"></option><option value="creative" data-i18n="gm.creative"></option><option value="adventure" data-i18n="gm.adventure"></option><option value="spectator" data-i18n="gm.spectator"></option></select>
+            </label>
+            <label><span data-i18n="sp.idle"></span><input name="p:player-idle-timeout" type="number" min="0"></label>
+            <label><span data-i18n="sp.opLevel"></span>
+              <select name="p:op-permission-level"><option value="1" data-i18n="sp.op1"></option><option value="2" data-i18n="sp.op2"></option><option value="3" data-i18n="sp.op3"></option><option value="4" data-i18n="sp.op4"></option></select>
+            </label>
+            <label class="check"><input type="checkbox" name="p:force-gamemode"> <span data-i18n="sp.forceGm"></span></label>
+            <label class="check"><input type="checkbox" name="p:pvp"> <span data-i18n="sp.pvp"></span></label>
+            <label class="check"><input type="checkbox" name="p:allow-flight"> <span data-i18n="sp.flight"></span></label>
+            <label class="check"><input type="checkbox" name="p:white-list"> <span data-i18n="sp.whitelist"></span></label>
+            <label class="check"><input type="checkbox" name="p:enforce-whitelist"> <span data-i18n="sp.enforceWl"></span></label>
+            <label class="check"><input type="checkbox" name="p:hide-online-players"> <span data-i18n="sp.hide"></span></label>
+          </div>
+
+          <div class="card grid sec" data-sec="network" hidden>
+            <label><span data-i18n="n.compress"></span><input name="p:network-compression-threshold" type="number" min="-1"></label>
+            <label><span data-i18n="n.rate"></span><input name="p:rate-limit" type="number" min="0"></label>
+            <label class="check"><input type="checkbox" name="p:enforce-secure-profile"> <span data-i18n="n.secure"></span></label>
+            <label class="check"><input type="checkbox" name="p:prevent-proxy-connections"> <span data-i18n="n.proxy"></span></label>
+            <label class="check"><input type="checkbox" name="p:use-native-transport"> <span data-i18n="n.native"></span></label>
+            <label class="check"><input type="checkbox" name="p:enable-status"> <span data-i18n="n.status"></span></label>
+            <label class="check"><input type="checkbox" name="p:enable-query"> <span data-i18n="n.query"></span></label>
+            <p class="hint span2" data-i18n="n.hint"></p>
+          </div>
+
+          <div class="card sec" data-sec="raw" hidden>
+            <p data-i18n-html="r.text"></p>
+            <textarea id="rawProps" class="console raw" spellcheck="false"></textarea>
+            <div class="row end" style="margin-top:12px">
+              <button type="button" class="btn" id="rawReload" data-i18n="r.reload"></button>
+              <button type="button" class="btn primary" id="rawSave" data-i18n="r.save"></button>
+            </div>
+          </div>
+
+          <div class="row end save-bar" id="saveBar">
+            <button type="button" class="btn" id="folderBtn" data-i18n="mods.folder"></button>
+            <button type="button" class="btn danger" id="deleteBtn" data-i18n="set.delete"></button>
+            <button class="btn primary" data-i18n="set.save"></button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- Vista compartir -->
+    <section id="shareView" hidden>
+      <h1 data-i18n="sh.title"></h1>
+      <p class="lead" data-i18n="sh.lead"></p>
+
+      <div class="card warn-card" id="secWarn" hidden>
+        <h3 data-i18n="sec.title"></h3>
+        <p id="secNoWl" hidden></p>
+        <p id="secOffline" hidden></p>
+      </div>
+
+      <div class="card highlight">
+        <h3><span data-i18n="sh.easy"></span> <span class="pill" data-i18n="sh.recommended"></span></h3>
+        <p data-i18n="sh.easyText"></p>
+        <ol class="steps small">
+          <li data-i18n-html="sh.s1"></li>
+          <li data-i18n="sh.s2"></li>
+          <li id="step3"></li>
+          <li data-i18n-html="sh.s4"></li>
+        </ol>
+        <div class="row">
+          <button class="btn primary" id="tunnelStart" data-i18n="sh.start"></button>
+          <button class="btn" id="tunnelStop" data-i18n="sh.stop"></button>
+          <span id="tunnelStatus" class="badge"></span>
+        </div>
+        <div id="tunnelError" class="error-box" hidden></div>
+        <div id="claimBox" class="claim" hidden><span data-i18n="sh.claim"></span> <a id="claimLink" target="_blank" rel="noopener"></a></div>
+        <div id="addrBox" class="addr" hidden></div>
+        <details>
+          <summary data-i18n="sh.logs"></summary>
+          <pre id="tunnelLog" class="console small"></pre>
+          <form id="playitPathForm" class="row">
+            <input id="playitPath" data-i18n-ph="sh.pathPh">
+            <button class="btn" data-i18n="sh.pathSave"></button>
+          </form>
+        </details>
+      </div>
+
+      <div class="card">
+        <h3 data-i18n="sh.lanTitle"></h3>
+        <p data-i18n="sh.lanText"></p>
+        <div id="lanAddrs" class="addr-list"></div>
+      </div>
+
+      <div class="card">
+        <h3 data-i18n="sh.advTitle"></h3>
+        <p id="advText"></p>
+        <div id="publicAddr" class="addr-list"></div>
+        <p class="hint" data-i18n="sh.cgnat"></p>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- Diálogo: nuevo servidor -->
+<dialog id="newDialog">
+  <form id="newForm" method="dialog" class="grid">
+    <h2 class="span2" data-i18n="new.title"></h2>
+    <label class="span2"><span data-i18n="new.name"></span><input name="name" id="newName" required maxlength="40"></label>
+    <label><span data-i18n="new.type"></span>
+      <select name="type" id="typeSel">
+        <option value="paper" data-i18n="type.paper"></option>
+        <option value="fabric" data-i18n="type.fabric"></option>
+        <option value="neoforge" data-i18n="type.neoforge"></option>
+        <option value="forge" data-i18n="type.forge"></option>
+        <option value="vanilla" data-i18n="type.vanilla"></option>
+      </select>
+    </label>
+    <label><span data-i18n="new.version"></span><select name="version" id="versionSel"></select></label>
+    <label><span data-i18n="new.ram"></span><select name="ram" id="ramSel"></select></label>
+    <label><span data-i18n="new.port"></span><input name="port" type="number" id="portInput" value="25565"></label>
+    <label><span data-i18n="sp.gamemode"></span>
+      <select name="gamemode"><option value="survival" data-i18n="gm.survival"></option><option value="creative" data-i18n="gm.creative"></option><option value="adventure" data-i18n="gm.adventure"></option></select>
+    </label>
+    <label><span data-i18n="w.difficulty"></span>
+      <select name="difficulty"><option value="easy" data-i18n="diff.easy"></option><option value="normal" selected data-i18n="diff.normal"></option><option value="hard" data-i18n="diff.hard"></option><option value="peaceful" data-i18n="diff.peaceful"></option></select>
+    </label>
+    <label><span data-i18n="sp.max"></span><input name="maxPlayers" type="number" value="10" min="1"></label>
+    <label class="check"><input type="checkbox" name="whitelist" checked> <span data-i18n="new.whitelist"></span></label>
+    <label class="check span2"><input type="checkbox" name="eula" required> <span data-i18n-html="new.eula"></span></label>
+    <p class="hint span2" id="typeHint"></p>
+    <div class="span2 row end">
+      <button type="button" class="btn" id="cancelNew" data-i18n="new.cancel"></button>
+      <button class="btn primary" value="ok" data-i18n="new.create"></button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="pwDialog">
+  <form id="pwForm" class="grid">
+    <h2 class="span2" data-i18n="pw.title"></h2>
+    <label class="span2"><span data-i18n="pw.current"></span><input type="password" id="pwCur" autocomplete="current-password" required></label>
+    <label><span data-i18n="pw.new"></span><input type="password" id="pwNew" autocomplete="new-password" required minlength="8"></label>
+    <label><span data-i18n="login.confirm"></span><input type="password" id="pwNew2" autocomplete="new-password" required minlength="8"></label>
+    <div class="span2 row end">
+      <button type="button" class="btn" id="pwCancel" data-i18n="new.cancel"></button>
+      <button class="btn primary" data-i18n="pw.save"></button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dcDialog">
+  <form id="dcForm" class="grid">
+    <h2 class="span2" data-i18n="dcui.title"></h2>
+    <p class="span2 hint" data-i18n-html="dcui.text"></p>
+    <label class="span2"><span data-i18n="dcui.url"></span><input id="dcUrl" type="password" autocomplete="off" placeholder="https://discord.com/api/webhooks/..."></label>
+    <p class="span2 hint" id="dcCurrent" hidden></p>
+    <div class="span2"><span class="label" data-i18n="dcui.events"></span>
+      <div class="dc-events" id="dcEvents"></div>
+    </div>
+    <div class="span2 row between">
+      <div class="row">
+        <button type="button" class="btn" id="dcTest" data-i18n="dcui.test"></button>
+        <button type="button" class="btn danger" id="dcRemove" data-i18n="dcui.remove"></button>
+      </div>
+      <div class="row">
+        <button type="button" class="btn" id="dcCancel" data-i18n="new.cancel"></button>
+        <button class="btn primary" data-i18n="pw.save"></button>
+      </div>
+    </div>
+  </form>
+</dialog>
+
+<div id="toast" class="toast" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>

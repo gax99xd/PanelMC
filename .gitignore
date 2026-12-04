@@ -1,0 +1,40 @@
+# --- Datos de PanelMC (se crean al usarlo; nunca subirlos) ---
+# Aquí van los servidores y mundos, las copias de seguridad, Java y playit
+# descargados, y config.json con el hash de la contraseña del panel,
+# la clave de CurseForge y la URL del webhook de Discord.
+/datos/
+
+# Por si alguien copia un servidor o una copia fuera de datos/
+*.mrpack
+*.tar.gz
+world/
+world_nether/
+world_the_end/
+server.properties
+whitelist.json
+ops.json
+banned-*.json
+usercache.json
+eula.txt
+
+# --- Node ---
+node_modules/
+npm-debug.log*
+
+# --- Logs ---
+*.log
+logs/
+
+# --- Sistema operativo y editores ---
+.DS_Store
+._*
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+*~
+
+# --- Secretos locales ---
+.env
+.env.*
